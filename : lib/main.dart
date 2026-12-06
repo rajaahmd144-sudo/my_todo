@@ -12,13 +12,11 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'مهامي',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorSchemeSeed: Colors.blue,
-        useMaterial3: true,
+      theme: ThemeData(colorSchemeSeed: Colors.blue, useMaterial3: true),
+      home: const Directionality(
+        textDirection: TextDirection.rtl,
+        child: TodoPage(),
       ),
-      builder: (context, child) =>
-          Directionality(textDirection: TextDirection.rtl, child: child!),
-      home: const TodoPage(),
     );
   }
 }
@@ -29,7 +27,9 @@ class Task {
   Task(this.text, this.done);
 
   Map<String, dynamic> toJson() => {'text': text, 'done': done};
-  factory Task.fromJson(Map<String, dynamic> j) => Task(j['text'], j['done']);
+
+  factory Task.fromJson(Map<String, dynamic> j) =>
+      Task(j['text'] as String, j['done'] as bool);
 }
 
 class TodoPage extends StatefulWidget {
@@ -55,7 +55,9 @@ class _TodoPageState extends State<TodoPage> {
     if (data != null) {
       final list = jsonDecode(data) as List;
       setState(() {
-        _tasks = list.map((e) => Task.fromJson(e)).toList();
+        _tasks = list
+            .map((e) => Task.fromJson(e as Map<String, dynamic>))
+            .toList();
       });
     }
   }
@@ -87,7 +89,7 @@ class _TodoPageState extends State<TodoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('📝 مهامي'), centerTitle: true),
+      appBar: AppBar(title: const Text('مهامي'), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -117,7 +119,9 @@ class _TodoPageState extends State<TodoPage> {
                   return Card(
                     child: ListTile(
                       leading: Checkbox(
-                          value: t.done, onChanged: (_) => _toggle(i)),
+                        value: t.done,
+                        onChanged: (_) => _toggle(i),
+                      ),
                       title: Text(
                         t.text,
                         style: TextStyle(
